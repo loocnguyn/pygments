@@ -54,7 +54,7 @@ class JavascriptLexer(RegexLexer):
             (r'\s+', Whitespace),
             (r'<!--', Comment),
             (r'//.*?$', Comment.Single),
-            (r'/\*.*?\*/', Comment.Multiline)
+            (r'/\*.*?(?:\*/|\Z)', Comment.Multiline)
         ],
         'slashstartsregex': [
             include('commentsandwhitespace'),
@@ -380,7 +380,7 @@ class LiveScriptLexer(RegexLexer):
     tokens = {
         'commentsandwhitespace': [
             (r'\s+', Whitespace),
-            (r'/\*.*?\*/', Comment.Multiline),
+            (r'/\*.*?(?:\*/|\Z)', Comment.Multiline),
             (r'(#.*?)(\n)', bygroups(Comment.Single, Whitespace)),
         ],
         'multilineregex': [
@@ -504,7 +504,7 @@ class DartLexer(RegexLexer):
             (r'\b(library|source|part of|part)\b', Keyword),
             (r'[^\S\n]+', Whitespace),
             (r'(//.*?)(\n)', bygroups(Comment.Single, Whitespace)),
-            (r'/\*.*?\*/', Comment.Multiline),
+            (r'/\*.*?(?:\*/|\Z)', Comment.Multiline),
             (r'\b(mixin)(\s+)(class)\b(\s+)',
              bygroups(Keyword.Declaration, Whitespace, Keyword.Declaration,
                       Whitespace), 'class'),
@@ -544,14 +544,19 @@ class DartLexer(RegexLexer):
             # pseudo-keyword negate intentionally left out
         ],
         'class': [
+            # unnamed extension: "extension on Type"
+            (r'on(?=\s+[a-zA-Z_$])', Keyword.Declaration, '#pop'),
             (r'[a-zA-Z_$]\w*', Name.Class, '#pop')
         ],
         'import_decl': [
             include('string_literal'),
             (r'\s+', Whitespace),
-            (r'\b(as|deferred|show|hide)\b', Keyword),
+            (r'(//.*?)(\n)', bygroups(Comment.Single, Whitespace)),
+            (r'/\*.*?(?:\*/|\Z)', Comment.Multiline),
+            (r'\b(as|deferred|if|show|hide)\b', Keyword),
             (r'[a-zA-Z_$]\w*', Name),
-            (r',', Punctuation),
+            (r'==', Operator),
+            (r'[(),.]', Punctuation),
             (r';', Punctuation, '#pop')
         ],
         'string_literal': [
@@ -680,7 +685,7 @@ class LassoLexer(RegexLexer):
             (r'\s+', Whitespace),
             (r'(//.*?)(\s*)$', bygroups(Comment.Single, Whitespace)),
             (r'/\*\*!.*?\*/', String.Doc),
-            (r'/\*.*?\*/', Comment.Multiline),
+            (r'/\*.*?(?:\*/|\Z)', Comment.Multiline),
         ],
         'lasso': [
             # whitespace/comments
@@ -930,7 +935,7 @@ class ObjectiveJLexer(RegexLexer):
             (r'(\\)(\n)',
                 bygroups(String.Escape, Whitespace)),  # line continuation
             (r'//(\n|[\s\S]*?[^\\]\n)', Comment.Single),
-            (r'/(\\\n)?[*][\s\S]*?[*](\\\n)?/', Comment.Multiline),
+            (r'/(\\\n)?[*][\s\S]*?(?:[*](\\\n)?/|\Z)', Comment.Multiline),
             (r'<!--', Comment),
         ],
         'slashstartsregex': [
@@ -1083,7 +1088,7 @@ class ObjectiveJLexer(RegexLexer):
         ],
         'macro': [
             (r'[^/\n]+', Comment.Preproc),
-            (r'/[*][\s\S]*?[*]/', Comment.Multiline),
+            (r'/[*][\s\S]*?(?:[*]/|\Z)', Comment.Multiline),
             (r'(//.*?)(\n)', bygroups(Comment.Single, Whitespace), '#pop'),
             (r'/', Comment.Preproc),
             (r'(?<=\\)\n', Whitespace),
@@ -1235,7 +1240,7 @@ class MaskLexer(RegexLexer):
         'root': [
             (r'\s+', Whitespace),
             (r'(//.*?)(\n)', bygroups(Comment.Single, Whitespace)),
-            (r'/\*.*?\*/', Comment.Multiline),
+            (r'/\*.*?(?:\*/|\Z)', Comment.Multiline),
             (r'[{};>]', Punctuation),
             (r"'''", String, 'string-trpl-single'),
             (r'"""', String, 'string-trpl-double'),
@@ -1578,7 +1583,7 @@ class JuttleLexer(RegexLexer):
         'commentsandwhitespace': [
             (r'\s+', Whitespace),
             (r'(//.*?)(\n)', bygroups(Comment.Single, Whitespace)),
-            (r'/\*.*?\*/', Comment.Multiline)
+            (r'/\*.*?(?:\*/|\Z)', Comment.Multiline)
         ],
         'slashstartsregex': [
             include('commentsandwhitespace'),

@@ -86,7 +86,7 @@ class CSharpLexer(RegexLexer):
                 (r'[^\S\n]+', Whitespace),
                 (r'(\\)(\n)', bygroups(Text, Whitespace)),  # line continuation
                 (r'//.*?\n', Comment.Single),
-                (r'/[*].*?[*]/', Comment.Multiline),
+                (r'/[*].*?(?:[*]/|\Z)', Comment.Multiline),
                 (r'\n', Whitespace),
                 (words((
                     '>>>=', '>>=', '<<=', '<=', '>=', '+=', '-=', '*=', '/=',
@@ -98,9 +98,14 @@ class CSharpLexer(RegexLexer):
                 (r'[()\[\];:,.]', Punctuation),
                 (r'[{}]', Punctuation),
                 (r'(?<!\$)\$*"{3,}.*?"{3,}', String),
-                (r'(?:\$@|@\$)"(""|[^"])*"', String),
+                (r'(\$@|@\$)(")', bygroups(String.Affix, String.Double),
+                 'interp-verbatim'),
+                (r'(\$)(")', bygroups(String.Affix, String.Double),
+                 'interp-string'),
                 (r'@"(""|[^"])*"', String),
                 (r'\$?"(\\\\|\\[^\\]|[^"\\\n])*["\n]', String),
+                # UTF-8 string literal suffix (C# 11)
+                (r'(?<=")[uU]8\b', String.Affix),
                 (r"'\\.'|'[^\\]'", String.Char),
                 (r"[0-9]+(\.[0-9]*)?([eE][+-][0-9]+)?"
                  r"[flFLdD]?|0[xX][0-9a-fA-F]+[Ll]?", Number),
@@ -148,7 +153,8 @@ class CSharpLexer(RegexLexer):
             ],
             'numbers_float': [
                 (rf"({cs_digits}\.{cs_digits}([eE][+-]?{cs_digits})?[fFdDmM]?)|"
-                 rf"(\.{cs_digits}([eE][+-]?{cs_digits})?[fFdDmM]?)|"
+                 # the second dot of the range 1..2 doesn't start a number
+                 rf"((?<!\.)\.{cs_digits}([eE][+-]?{cs_digits})?[fFdDmM]?)|"
                  rf"({cs_digits}([eE][+-]?{cs_digits})[fFdDmM]?)|"
                  rf"({cs_digits}[fFdDmM])", Number.Float),
             ],
@@ -163,7 +169,40 @@ class CSharpLexer(RegexLexer):
             'namespace': [
                 (r'(?=\()', Text, '#pop'),  # using (resource)
                 ('(' + cs_ident + r'|\.)+', Name.Namespace, '#pop'),
-            ]
+            ],
+            # $"..." ends at the end of the line, as "..." does
+            'interp-string': [
+                (r'\{\{|\}\}', String.Double),
+                (r'\{', String.Interpol, 'interp-expr'),
+                (r'"', String.Double, '#pop'),
+                (r'\\.', String.Escape),
+                (r'[^\\"{}\n]+', String.Double),
+                (r'\n', String.Double, '#pop'),
+            ],
+            'interp-verbatim': [
+                (r'\{\{|\}\}', String.Double),
+                (r'\{', String.Interpol, 'interp-expr'),
+                (r'""', String.Double),
+                (r'"', String.Double, '#pop'),
+                (r'[^"{}]+', String.Double),
+            ],
+            'interp-expr': [
+                (r'\}', String.Interpol, '#pop'),
+                # a colon outside of brackets starts the format; one in
+                # brackets, such as the one of ``(a ? b : c)``, is code
+                (r'(?<!:):(?!:)', String.Interpol, 'interp-format'),
+                (r'[(\[{]', Punctuation, 'interp-nested'),
+                include('root'),
+            ],
+            'interp-nested': [
+                (r'[)\]}]', Punctuation, '#pop'),
+                (r'[(\[{]', Punctuation, '#push'),
+                include('root'),
+            ],
+            'interp-format': [
+                (r'\}', String.Interpol, '#pop:2'),
+                (r'[^}]+', String.Double),
+            ],
         }
 
     def __init__(self, **options):
@@ -233,7 +272,7 @@ class NemerleLexer(RegexLexer):
                 (r'[^\S\n]+', Whitespace),
                 (r'(\\)(\n)', bygroups(Text, Whitespace)),  # line continuation
                 (r'//.*?\n', Comment.Single),
-                (r'/[*].*?[*]/', Comment.Multiline),
+                (r'/[*].*?(?:[*]/|\Z)', Comment.Multiline),
                 (r'\n', Whitespace),
                 (r'(\$)(\s*)(")', bygroups(String, Whitespace, String),
                     'splice-string'),
@@ -870,7 +909,7 @@ class XppLexer(RegexLexer):
             (r'[^\S\n]+', Whitespace),
             (r'(\\)(\n)', bygroups(Text, Whitespace)),  # line continuation
             (r'//[^\n]*?\n', Comment.Single),
-            (r'/[*][^\n]*?[*]/', Comment.Multiline),
+            (r'/[*][\s\S]*?(?:[*]/|\Z)', Comment.Multiline),
             (r'\n', Whitespace),
             (words(OPERATORS), Operator),
             (r'=~|!=|==|<<|>>|[-+/*%=<>&^|]', Operator),
