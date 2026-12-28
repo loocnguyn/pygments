@@ -54,7 +54,7 @@ class AwkLexer(RegexLexer):
             (r'\|[|&]|&&|in\b|\$|!?~|\?|:|'
              r'(\*\*|[-<>+*%\^/!=|])=?', Operator, 'slashstartsregex'),
             (r'[{(\[;,]', Punctuation, 'slashstartsregex'),
-            (r'[})\].]', Punctuation),
+            (r'[})\]]|\.(?![0-9])', Punctuation),
             (r'(break|continue|do|while|exit|for|if|else|'
              r'return)\b', Keyword, 'slashstartsregex'),
             (r'function\b', Keyword.Declaration, 'slashstartsregex'),
@@ -66,7 +66,8 @@ class AwkLexer(RegexLexer):
              r'FILENAME|FNR|FS|IGNORECASE|NF|NR|OFMT|OFS|ORFS|RLENGTH|RS|'
              r'RSTART|RT|SUBSEP)\b', Name.Builtin),
             (r'[$a-zA-Z_]\w*', Name.Other),
-            (r'[0-9][0-9]*\.[0-9]+([eE][0-9]+)?[fd]?', Number.Float),
+            (r'([0-9]+\.[0-9]*|\.[0-9]+)([eE][-+]?[0-9]+)?[fd]?', Number.Float),
+            (r'[0-9]+[eE][-+]?[0-9]+[fd]?', Number.Float),
             (r'0x[0-9a-fA-F]+', Number.Hex),
             (r'[0-9]+', Number.Integer),
             (r'(?<!\\)"(\\\\|\\[^\\]|[^"\\])*"', String.Double),

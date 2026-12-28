@@ -1,0 +1,63 @@
+---input---
+BEGIN {
+    eps = 1e-6; big = 2.5E+10; tiny = 1.5e-3
+    x = .5 + 3. - .25e3
+    y = 10 / 2.5 / 1e3
+}
+
+---tokens---
+'BEGIN'       Name.Builtin
+' '           Text
+'{'           Punctuation
+'\n    '      Text
+'eps'         Name.Other
+' '           Text
+'='           Operator
+' '           Text
+'1e-6'        Literal.Number.Float
+';'           Punctuation
+' '           Text
+'big'         Name.Other
+' '           Text
+'='           Operator
+' '           Text
+'2.5E+10'     Literal.Number.Float
+';'           Punctuation
+' '           Text
+'tiny'        Name.Other
+' '           Text
+'='           Operator
+' '           Text
+'1.5e-3'      Literal.Number.Float
+'\n    '      Text
+'x'           Name.Other
+' '           Text
+'='           Operator
+' '           Text
+'.5'          Literal.Number.Float
+' '           Text
+'+'           Operator
+' '           Text
+'3.'          Literal.Number.Float
+' '           Text
+'-'           Operator
+' '           Text
+'.25e3'       Literal.Number.Float
+'\n    '      Text
+'y'           Name.Other
+' '           Text
+'='           Operator
+' '           Text
+'10'          Literal.Number.Integer
+' '           Text
+'/'           Operator
+' '           Text
+'2.5'         Literal.Number.Float
+' '           Text
+'/'           Operator
+' '           Text
+'1e3'         Literal.Number.Float
+'\n'          Text
+
+'}'           Punctuation
+'\n'          Text
